@@ -14,22 +14,8 @@ export const feeds = [
     feedLink: "https://content.29cm.co.kr/brand-news/25698",
     imageUrl: "https://img.29cm.co.kr/cm/202311/11ee7a28ce229f99a5b32b8aa9a87962.jpg",
     relatedProducts: [
-      {
-        productNo: 2160141,
-        productName: "[Woman]버핑레더 인시전 레이싱 자켓_Suede Brown",
-        price: 94000,
-        imageUrl: "https://img.29cm.co.kr/item/202308/11ee3c9d18ab853f8a6989bf7faf1945.jpg",
-        availableCoupon: false,
-        priorityScore: 760,
-      },
-      {
-        productNo: 2253393,
-        price: 119000,
-        productName: "[Woman]케이블 울 니트 가디건_Ivory",
-        availableCoupon: false,
-        imageUrl: "https://img.29cm.co.kr/item/202309/11ee577851964a8b8a7f85ef62c801d5.jpg",
-        priorityScore: 20,
-      },
+      { productNo: 2160141, availableCoupon: false },
+      { productNo: 2253393, availableCoupon: false },
     ],
     recommendCode: 152,
   },
@@ -39,16 +25,7 @@ export const feeds = [
     feedContents: "사랑스러운 파리의 겨울과 함께한 랭앤루의 23WINTER 컬렉션을 소개합니다.",
     feedLink: "https://content.29cm.co.kr/brand-news/14395",
     imageUrl: "https://img.29cm.co.kr/cms/202311/11ee7b9b65de2b118a7f972201cdaeb9.jpeg",
-    relatedProducts: [
-      {
-        productNo: 2313397,
-        productName: "JULIA Mustang Jacket(줄리아)_BROWN",
-        price: 329000,
-        imageUrl: "https://img.29cm.co.kr/item/202310/11ee76f05b5f61a583bcf9f556073d81.jpg",
-        availableCoupon: false,
-        priorityScore: 70,
-      },
-    ],
+    relatedProducts: [{ productNo: 2313397, availableCoupon: false }],
     recommendCode: 793,
   },
   {
@@ -59,24 +36,8 @@ export const feeds = [
     feedLink: "https://content.29cm.co.kr/brand-news/14428",
     imageUrl: "https://img.29cm.co.kr/cm/202311/11ee7a289a0dccd58a7fcd6cbd3dd5a6.jpg",
     relatedProducts: [
-      {
-        productNo: 2262076,
-        productName: "sadsmile puffer down jumper(n)_CQUAW23811GYX",
-        price: 259000,
-        imageUrl:
-          "https://img.29cm.co.kr/next-product/2023/10/06/a0b8911d05364a4fb53213409226a244_20231006123430.jpg",
-        availableCoupon: false,
-        priorityScore: 130,
-      },
-      {
-        productNo: 2293938,
-        productName: "sadsmile duffel coat_CQCAW23711NYX",
-        price: 279000,
-        imageUrl:
-          "https://img.29cm.co.kr/next-product/2023/10/20/17f6454d1a8842b3873da487e86f4aef_20231020120651.jpg",
-        availableCoupon: false,
-        priorityScore: 740,
-      },
+      { productNo: 2262076, availableCoupon: false },
+      { productNo: 2293938, availableCoupon: false },
     ],
     recommendCode: 338,
   },
@@ -88,23 +49,8 @@ export const feeds = [
     feedLink: "https://content.29cm.co.kr/welcoming_sunday/2023/11/05/1st",
     imageUrl: "https://img.29cm.co.kr/cm/202311/11ee7a286c4b03fba5b321e55cb99869.jpg",
     relatedProducts: [
-      {
-        productNo: 2299308,
-        productName: "얼티밋 핏 롱웨어 진 쿠션",
-        price: 60000,
-        imageUrl:
-          "https://img.29cm.co.kr/next-product/2023/10/20/81229445d65540c0a83156dd3221414b_20231020151057.jpg",
-        availableCoupon: true,
-        priorityScore: 240,
-      },
-      {
-        productNo: 2308903,
-        productName: "하이드레이팅 나이트 립 마스크 25g + 소프트 글로우 결 토너 210ml",
-        price: 48000,
-        imageUrl: "https://img.29cm.co.kr/item/202310/11ee73c809924c0383bc1bf0772fa192.jpg",
-        availableCoupon: true,
-        priorityScore: 910,
-      },
+      { productNo: 2299308, availableCoupon: true },
+      { productNo: 2308903, availableCoupon: true },
     ],
     recommendCode: 466,
   },
@@ -116,23 +62,8 @@ export const feeds = [
     feedLink: "https://content.29cm.co.kr/brand-news/14416",
     imageUrl: "https://img.29cm.co.kr/cms/202310/11ee76b75dd64425a5b3179906e1488e.jpeg",
     relatedProducts: [
-      {
-        productNo: 1866581,
-        productName: "[스페셜오더]_(couple) Blue Mountains Pajama Set",
-        price: 184000,
-        imageUrl: "https://img.29cm.co.kr/item/202310/11ee70691de72b358a7f63225932a40a.jpg",
-        availableCoupon: false,
-        priorityScore: 640,
-      },
-      {
-        productNo: 824183,
-        productName: "[모달] (w) Helsinki Pajama Set",
-        price: 96000,
-        imageUrl:
-          "https://img.29cm.co.kr/next-product/2020/09/17/f15e0249e5bf4e89a620aca1ac865941_20200917112124.jpg",
-        availableCoupon: false,
-        priorityScore: 500,
-      },
+      { productNo: 1866581, availableCoupon: false },
+      { productNo: 824183, availableCoupon: false },
     ],
     recommendCode: 354,
   },

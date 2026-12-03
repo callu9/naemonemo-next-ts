@@ -14,13 +14,9 @@ export type BannerList = typeof banner;
 export type Banner = BannerList[number];
 export type GateList = typeof gates;
 export type Gate = GateList[number];
-export type RelatedProduct = {
-  productNo: number;
-  productName: string;
-  price: number;
+export type RelatedProduct = Omit<Product, "recommendCode"> & {
   imageUrl: string;
   availableCoupon: boolean;
-  priorityScore: number;
 };
 export type Feed = {
   feedNo: number;
@@ -40,10 +36,18 @@ export function getGates() {
   return gates;
 }
 
-export function getFeeds() {
+const productsByNo = new Map(products.map((product) => [product.productNo, product]));
+
+export function getFeeds(): Feed[] {
   return feeds.map((feed) => ({
     ...feed,
-    relatedProducts: feed.relatedProducts?.map((item) => ({ ...item })),
+    relatedProducts: feed.relatedProducts.flatMap(({ productNo, availableCoupon }) => {
+      const product = productsByNo.get(productNo);
+      if (!product) return [];
+
+      const { productName, price, imageUrl = "", priorityScore } = product;
+      return [{ productNo, productName, price, imageUrl, priorityScore, availableCoupon }];
+    }),
   }));
 }
 
