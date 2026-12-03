@@ -12,6 +12,7 @@ import { useState } from "react";
 
 export default function CartList({ cartList }: { cartList: Item[] }) {
   const removeFromCart = useCartStore((state) => state.removeFromCart);
+  const hasCartError = useCartStore((state) => Boolean(state.error));
   const [selected, setSelected] = useState<number[]>([]);
 
   function onSelectAll() {
@@ -25,7 +26,7 @@ export default function CartList({ cartList }: { cartList: Item[] }) {
   }
   async function onDeleteSelected() {
     await removeFromCart(selected);
-    setSelected([]);
+    setSelected((current) => current.filter((productNo) => !selected.includes(productNo)));
   }
 
   return cartList.length === 0 ? (
@@ -50,7 +51,7 @@ export default function CartList({ cartList }: { cartList: Item[] }) {
           </button>
           <Text>전체 선택 ({selected.length}/{cartList.length})</Text>
         </Container>
-        <Button className="delete-cart-item" size="small" onClick={onDeleteSelected}>
+        <Button className="delete-cart-item" size="small" disabled={hasCartError || selected.length === 0} onClick={onDeleteSelected}>
           선택 삭제
         </Button>
       </Container>

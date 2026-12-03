@@ -10,6 +10,8 @@ import styles from "./cart.module.css";
 
 export default function Cart() {
   const cartList = useCartStore((state) => state.cartList);
+  const hasLoaded = useCartStore((state) => state.hasLoaded);
+  const hasError = useCartStore((state) => Boolean(state.error));
   const codeList = cartList.length > 0 ? [...new Set(cartList.map((item) => item.recommendCode))] : [0];
 
   return (
@@ -24,9 +26,13 @@ export default function Cart() {
         align="stretch"
         gap={10}
       >
-        <CartList cartList={cartList} />
-        <RecommendArea codeList={codeList} />
-        <PixidBottom cartList={cartList} className={styles.pixidBottom} dimmedClassName={styles.dimmed} />
+        {hasLoaded ? (
+          <>
+            <CartList cartList={cartList} />
+            <RecommendArea codeList={codeList} />
+            <PixidBottom cartList={cartList} className={styles.pixidBottom} dimmedClassName={styles.dimmed} />
+          </>
+        ) : !hasError && <p role="status">장바구니를 불러오는 중이에요.</p>}
       </Container>
     </>
   );

@@ -72,13 +72,12 @@ export function CartHeader() {
 }
 export function IconCart() {
   const itemCount = useCartStore((state) => state.cartList.length);
+  const hasLoaded = useCartStore((state) => state.hasLoaded);
   return (
-    <Link href="/cart">
+    <Link href="/cart" aria-label={hasLoaded ? `장바구니, 상품 ${itemCount}개` : "장바구니"}>
       <div className={styles.iconWrapper}>
         <IconBag width="24" height="24" />
-        <div className={styles.cartItemCount}>
-          {itemCount}
-        </div>
+        {hasLoaded && <div className={styles.cartItemCount}>{itemCount}</div>}
       </div>
     </Link>
   );
