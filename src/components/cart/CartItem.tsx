@@ -17,7 +17,9 @@ export default function CartItem({
   checked: boolean;
   onSelect: (productNo: number) => void;
 }) {
-  const updateCartItemCount = useCartStore((state) => state.updateCartItemCount);
+  const changeCartItemCount = useCartStore((state) => state.changeCartItemCount);
+  const pendingCount = useCartStore((state) => state.pendingCounts[item.productNo] ?? item.count);
+  const hasCartError = useCartStore((state) => Boolean(state.error));
   const removeFromCart = useCartStore((state) => state.removeFromCart);
   const strPriceWon = (price: number) => formatWon(item.availableCoupon ? price * 0.9 : price);
   return (
@@ -32,7 +34,7 @@ export default function CartItem({
             )}
           </button>
           <Text weight="semibold">{item.productName}</Text>
-          <button className="icon-wrapper" onClick={() => removeFromCart([item.productNo])}>
+          <button type="button" aria-label="상품 삭제" className="icon-wrapper" disabled={hasCartError} onClick={() => removeFromCart([item.productNo])}>
             <Icon iconNm="close" iconSize={24} iconColor="tertiary" />
           </button>
         </Container>
@@ -55,7 +57,12 @@ export default function CartItem({
               쿠폰 적용
             </Button>
           )}
-          <QuantityStepper value={item.count} onChange={(count) => updateCartItemCount(item, count)} />
+          <QuantityStepper
+            value={item.count}
+            pendingValue={pendingCount}
+            disabled={hasCartError}
+            onChange={(count) => changeCartItemCount(item.productNo, count > pendingCount ? 1 : -1)}
+          />
         </Container>
       </Container>
     </Container>

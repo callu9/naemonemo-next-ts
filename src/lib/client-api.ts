@@ -29,19 +29,28 @@ export async function getProducts(codeList: number[], offset: number): Promise<P
   return fetch(`/api/products?${params}`).then((response) => response.json());
 }
 
-export async function addCartItem(product: Product, count: number): Promise<CartItem[]> {
-  const response = await fetch("/api/cart", {
+async function requestCart(url: string, options: RequestInit): Promise<CartItem[]> {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(`Cart request failed: ${response.status}`);
+
+  const data = await response.json();
+  if (!Array.isArray(data)) throw new Error("Invalid cart response");
+  return data;
+}
+
+export function getCartItems(): Promise<CartItem[]> {
+  return requestCart("/api/cart", { cache: "no-store" });
+}
+
+export function addCartItem(product: Product, count: number): Promise<CartItem[]> {
+  return requestCart("/api/cart", {
     method: "PUT",
     body: JSON.stringify({ product, count }),
   });
-
-  return response.ok ? response.json() : [];
 }
 
-export async function deleteCartItems(productNos: number[]): Promise<CartItem[]> {
+export function deleteCartItems(productNos: number[]): Promise<CartItem[]> {
   const params = new URLSearchParams();
   productNos.forEach((productNo) => params.append("productNo", String(productNo)));
-  const response = await fetch(`/api/cart?${params}`, { method: "DELETE" });
-
-  return response.ok ? response.json() : [];
+  return requestCart(`/api/cart?${params}`, { method: "DELETE" });
 }

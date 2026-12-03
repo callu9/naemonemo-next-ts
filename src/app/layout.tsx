@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CartStatus from "@/components/cart/CartStatus";
 import "../styles/global.css";
 import Favicon from "./favicon.ico";
 
@@ -16,7 +17,10 @@ export default function RootLayout({
     <html lang="ko">
       <body>
         <div className="dimmed">
-          <section className="container-wrapper">{children}</section>
+          <section className="container-wrapper">
+            <CartStatus />
+            {children}
+          </section>
         </div>
       </body>
     </html>
