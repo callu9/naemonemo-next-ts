@@ -23,7 +23,7 @@ test("getFeeds uses the catalog metadata and keeps the feed's product order", ()
     assert.equal(relatedProduct.productName, catalogProduct.productName);
     assert.equal(relatedProduct.imageUrl, catalogProduct.imageUrl);
     assert.equal(relatedProduct.priorityScore, priorityScore);
-    assert.equal(relatedProduct.availableCoupon, false);
+    assert.equal(relatedProduct.availableCoupon, catalogProduct.availableCoupon ?? false);
   }
 });
 
@@ -58,7 +58,7 @@ test("the feeds API returns an empty image URL for a product without an image", 
   const feed = feeds.find((item) => item.feedNo === 18027);
   assert.ok(feed);
   const originalProducts = feed.relatedProducts;
-  feed.relatedProducts = [...originalProducts, { productNo: 2034152, availableCoupon: true }];
+  feed.relatedProducts = [...originalProducts, { productNo: 2034152 }];
   context.after(() => { feed.relatedProducts = originalProducts; });
 
   const response = await getFeedsResponse();

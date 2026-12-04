@@ -1,78 +1,84 @@
 "use client";
 
-import type { CartItem } from "@/lib/cart";
 import { Container } from "@/atom/Container";
 import { Icon } from "@/atom/Icon";
 import { Text } from "@/atom/Text";
 import { Button } from "@/components/common/Button";
-import { formatNumber } from "@/lib/format";
-import { useMemo, useState } from "react";
+import { formatNumber, formatWon } from "@/lib/format";
+import type { OrderPrice, PricedCartItem } from "@/lib/pricing";
+import { useRef, useState } from "react";
 
 export default function PixidBottom({
-  cartList,
+  selectedLines,
+  orderPrice,
   className,
-  dimmedClassName,
+  dialogClassName,
 }: {
-  cartList: CartItem[];
+  selectedLines: PricedCartItem[];
+  orderPrice: OrderPrice;
   className: string;
-  dimmedClassName: string;
+  dialogClassName: string;
 }) {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const priceDetail = useMemo(
-    () =>
-      cartList.reduce(
-        (result, item) => ({
-          count: result.count + item.count,
-          totalPrice: result.totalPrice + item.price * item.count,
-          totalDiscount: result.totalDiscount + (item.availableCoupon ? 0.1 * item.price * item.count : 0),
-          deliveryFee: 0,
-        }),
-        { count: 0, totalPrice: 0, totalDiscount: 0, deliveryFee: 0 },
-      ),
-    [cartList],
-  );
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [isConfirmation, setIsConfirmation] = useState(false);
+
+  function openPriceDetails(confirmOrder: boolean) {
+    setIsConfirmation(confirmOrder);
+    dialog.current?.showModal();
+  }
+
+  const details = [
+    ["상품 수량", `${formatNumber(orderPrice.quantity)}개`],
+    ["상품 금액", formatWon(orderPrice.subtotal)],
+    ["쿠폰 할인", formatWon(orderPrice.discount)],
+    ["배송비", orderPrice.shippingFee === 0 ? "무료" : formatWon(orderPrice.shippingFee)],
+    ["합계", formatWon(orderPrice.total)],
+  ];
 
   return (
-    <div className={`${className} ${isOpen ? `${dimmedClassName} pixid-bottom--dimmed` : ""}`}>
-      <Container className="cart-pixid-bottom" justify="stretch" align="lower">
-        {isOpen && (
-          <Container className="price-detail" justify="stretch" gap={10} surface="primary">
-            <Container display="flex" justify="sides">
-              <Text weight="semibold">결제금액</Text>
-              <button className="icon-wrapper display-flex" onClick={() => setIsOpen(false)}>
-                <Icon iconNm="close" iconColor="tertiary" iconSize={24} />
-              </button>
-            </Container>
-            <Container display="flex" justify="sides">
-              <Text>주문상품 수량</Text>
-              <Text weight="semibold">{formatNumber(priceDetail.count)}개</Text>
-            </Container>
-            <Container display="flex" justify="sides">
-              <Text>총 주문 금액</Text>
-              <Text weight="semibold">{formatNumber(priceDetail.totalPrice)}</Text>
-            </Container>
-            <Container display="flex" justify="sides">
-              <Text>총 할인 금액</Text>
-              <Text weight="semibold">{formatNumber(priceDetail.totalDiscount)}</Text>
-            </Container>
-            <Container display="flex" justify="sides">
-              <Text>배송비</Text>
-              <Text weight="semibold">0원</Text>
-            </Container>
-          </Container>
-        )}
+    <>
+      <div className={className}>
         <Container className="price-btn" display="flex" justify="sides" surface="primary">
-          <button className="icon-wrapper display-flex gap-2" onClick={() => setIsOpen(!isOpen)}>
-            <Text usage="title">
-              총 {formatNumber(priceDetail.totalPrice - priceDetail.totalDiscount)}원
-            </Text>
-            <Icon iconNm={isOpen ? "chevronLess" : "chevronMore"} iconSize={32} />
+          <button type="button" aria-haspopup="dialog" className="icon-wrapper display-flex gap-2" onClick={() => openPriceDetails(false)}>
+            <Text usage="title">총 {formatWon(orderPrice.total)}</Text>
+            <Icon iconNm="chevronMore" iconSize={32} />
           </button>
-          <Button property="invert" size="large">
-            결제하기
+          <Button property="invert" size="large" aria-haspopup="dialog" disabled={selectedLines.length === 0} onClick={() => openPriceDetails(true)}>
+            데모 주문 확인
           </Button>
         </Container>
-      </Container>
-    </div>
+      </div>
+      <dialog ref={dialog} className={dialogClassName} aria-labelledby="cart-price-title">
+        <Container gap={12}>
+          <Container display="flex" justify="sides">
+            <Text id="cart-price-title" usage="title">{isConfirmation ? "데모 주문 확인" : "선택 상품 금액"}</Text>
+            <form method="dialog">
+              <Button type="submit">닫기</Button>
+            </form>
+          </Container>
+          {isConfirmation && (
+            <ul className="confirmation-items">
+              {selectedLines.map(({ item, price }) => (
+                <li key={item.productNo}>
+                  <Container display="flex" justify="sides" gap={8}>
+                    <Text>{item.productName} · {formatNumber(price.quantity)}개</Text>
+                    <Text weight="semibold">{formatWon(price.total)}</Text>
+                  </Container>
+                  {price.appliedCoupon && <Text fontColor="secondary">{price.appliedCoupon.couponTitle}</Text>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <dl className="price-details">
+            {details.map(([label, value]) => (
+              <div key={label} className="display-flex justify-sides">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </dialog>
+    </>
   );
 }

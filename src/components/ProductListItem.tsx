@@ -5,7 +5,7 @@ import { Container } from "@/atom/Container";
 import ImageBox from "@/atom/ImageBox";
 import { Text } from "@/atom/Text";
 import CartToggleButton from "./cart/CartToggleButton";
-import { formatWon } from "@/lib/format";
+import ProductPrice from "./products/ProductPrice";
 
 export default function ProductListItem({ product }: { product: RelatedProduct }) {
   return (
@@ -31,7 +31,7 @@ export default function ProductListItem({ product }: { product: RelatedProduct }
           <Text className="product-name" weight="bold">
             {product.productName}
           </Text>
-          <Text>{formatWon(product.price)}</Text>
+          <ProductPrice product={product} />
         </Container>
         <CartToggleButton productNo={product.productNo} className="toggled-icon-button" />
       </Container>

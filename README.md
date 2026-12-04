@@ -154,6 +154,12 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 `GET /api/cart`는 상품 목록을, `GET /api/cart?type=count`는 상품 종류 수를 반환합니다. `PUT /api/cart`는 JSON의 양의 정수 `productNo`와 1~999의 정수 `count`를 받습니다. `DELETE /api/cart?productNo=…`는 하나 이상의 상품 번호를 받습니다. 조회·변경·삭제 성공은 `200`, 잘못된 입력은 `400`, 카탈로그에 없는 상품은 `404`, JSON 이외의 수정 요청은 `415`입니다.
 
+### 데모 가격 정책
+
+상품 카드는 카탈로그 기준가와 쿠폰 사용 가능 여부를 표시합니다. 장바구니에서 쿠폰 사용이 가능한 상품은 10% 또는 10,000원 쿠폰 중 하나를 선택할 수 있으며, 처음에는 쿠폰이 적용되지 않습니다.
+
+상품 행의 기준가에 수량을 곱합니다. 정률 쿠폰은 그 금액에 할인율을 적용하고 원 단위로 반올림합니다. 정액 쿠폰은 수량에 관계없이 상품 행마다 한 번 적용합니다. 할인액은 상품 행 금액까지만 적용합니다. 선택한 상품의 금액과 할인액을 각각 합산하고 무료 배송을 적용해 장바구니와 데모 주문 확인에 같은 합계를 표시합니다. 상품과 쿠폰 선택은 장바구니 화면에서 유지합니다.
+
 You can start editing the home page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to optimize the Noto Sans KR font used by the app.
