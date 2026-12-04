@@ -29,9 +29,16 @@ export async function getProducts(codeList: number[], offset: number): Promise<P
   return fetch(`/api/products?${params}`).then((response) => response.json());
 }
 
+export class CartMutationRejected extends Error {}
+
 async function requestCart(url: string, options: RequestInit): Promise<CartListResponse> {
   const response = await fetch(url, options);
-  if (!response.ok) throw new Error(`Cart request failed: ${response.status}`);
+  if (!response.ok) {
+    const message = `Cart request failed: ${response.status}`;
+    const isMutation = options.method === "PUT" || options.method === "DELETE";
+    if (isMutation && [400, 404, 415].includes(response.status)) throw new CartMutationRejected(message);
+    throw new Error(message);
+  }
 
   const data = await response.json();
   if (!Array.isArray(data)) throw new Error("Invalid cart response");

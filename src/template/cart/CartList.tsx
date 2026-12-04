@@ -12,21 +12,25 @@ import { useState } from "react";
 
 export default function CartList({ cartList }: { cartList: Item[] }) {
   const removeFromCart = useCartStore((state) => state.removeFromCart);
-  const hasCartError = useCartStore((state) => Boolean(state.error));
+  const hasCartError = useCartStore((state) => state.error?.retryable === true);
   const [selected, setSelected] = useState<number[]>([]);
+  const productNos = cartList.map((item) => item.productNo);
+  const selectedIds = new Set(selected);
+  const selectedInCart = productNos.filter((productNo) => selectedIds.has(productNo));
+  const allSelected = selectedInCart.length === cartList.length;
 
   function onSelectAll() {
-    if (selected.length === cartList.length) setSelected([]);
-    else setSelected(cartList.map((item) => item.productNo));
+    setSelected(allSelected ? [] : productNos);
   }
   function onSelect(productNo: number) {
-    const idx = selected.indexOf(productNo);
-    if (idx < 0) setSelected([...selected, productNo]);
-    else setSelected([...selected.slice(0, idx), ...selected.slice(idx + 1)]);
+    if (selectedIds.has(productNo)) setSelected(selectedInCart.filter((id) => id !== productNo));
+    else setSelected([...selectedInCart, productNo]);
   }
   async function onDeleteSelected() {
-    await removeFromCart(selected);
-    setSelected((current) => current.filter((productNo) => !selected.includes(productNo)));
+    if (await removeFromCart(selectedInCart)) {
+      const deleted = new Set(selectedInCart);
+      setSelected((current) => current.filter((productNo) => !deleted.has(productNo)));
+    }
   }
 
   return cartList.length === 0 ? (
@@ -45,13 +49,13 @@ export default function CartList({ cartList }: { cartList: Item[] }) {
         <Container display="flex" justify="left" gap={8}>
           <button className="display-flex align-center" onClick={onSelectAll}>
             <Icon
-              iconNm={selected.length === cartList.length ? "checkedSquare" : "uncheckedSquare"}
+              iconNm={allSelected ? "checkedSquare" : "uncheckedSquare"}
               iconSize={24}
             />
           </button>
-          <Text>전체 선택 ({selected.length}/{cartList.length})</Text>
+          <Text>전체 선택 ({selectedInCart.length}/{cartList.length})</Text>
         </Container>
-        <Button className="delete-cart-item" size="small" disabled={hasCartError || selected.length === 0} onClick={onDeleteSelected}>
+        <Button className="delete-cart-item" size="small" disabled={hasCartError || selectedInCart.length === 0} onClick={onDeleteSelected}>
           선택 삭제
         </Button>
       </Container>
@@ -59,7 +63,7 @@ export default function CartList({ cartList }: { cartList: Item[] }) {
         <CartItem
           key={item.productNo}
           item={item}
-          checked={selected.indexOf(item.productNo) >= 0}
+          checked={selectedIds.has(item.productNo)}
           onSelect={onSelect}
         />
       ))}

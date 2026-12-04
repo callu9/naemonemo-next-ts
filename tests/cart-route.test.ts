@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
+import { promisify } from "node:util";
 import { NextRequest } from "next/server";
 import { DELETE, GET, PUT } from "../src/app/api/cart/route";
 import type { CartItem } from "../src/lib/cart";
@@ -15,6 +17,7 @@ const pajamas = 1866581;
 const seed = 2155131;
 const originalSessionDirectory = process.env.CART_SESSION_DIR;
 let sessionDirectory: string;
+const execFileAsync = promisify(execFile);
 
 before(async () => {
   sessionDirectory = await mkdtemp(join(tmpdir(), "naemonemo-cart-route-"));
@@ -54,6 +57,66 @@ async function openSession() {
   assert.equal(response.status, 200);
   return sessionCookie(response);
 }
+
+async function storedCarts() {
+  return (await readdir(sessionDirectory)).filter((name) => name.endsWith(".json"));
+}
+
+test("a fresh session writes nothing until a cart change", async () => {
+  const filesBefore = await storedCarts();
+  const cookies = await Promise.all(Array.from({ length: 30 }, openSession));
+  assert.equal(new Set(cookies).size, 30);
+
+  const cookie = cookies[0];
+  const response = await getCart(cookie, "?type=count");
+  assert.equal(response.headers.get("set-cookie"), null);
+  assert.equal(await response.json(), 3);
+  assert.equal((await updateCart(cookie, JSON.stringify({ productNo: seed, count: 1 }))).status, 200);
+  assert.equal((await deleteItems(cookie, `?productNo=${jacket}`)).status, 200);
+  assert.deepEqual(await storedCarts(), filesBefore);
+
+  assert.equal((await updateCart(cookie, JSON.stringify({ productNo: jacket, count: 1 }))).status, 200);
+  assert.equal((await storedCarts()).length, filesBefore.length + 1);
+});
+
+test("a read-only cookie from a previous process keeps both concurrent first changes", async () => {
+  const filesBefore = await storedCarts();
+  const { stdout } = await execFileAsync(process.execPath, ["--import", "tsx", "-e", `
+    const { NextRequest } = require("next/server");
+    const { GET } = require("./src/app/api/cart/route.ts");
+    GET(new NextRequest("https://demo.example/api/cart")).then((response) => {
+      process.stdout.write(response.headers.get("set-cookie").split(";")[0]);
+    });
+  `]);
+  assert.deepEqual(await storedCarts(), filesBefore);
+
+  const responses = await Promise.all([
+    updateCart(stdout, JSON.stringify({ productNo: jacket, count: 2 })),
+    updateCart(stdout, JSON.stringify({ productNo: pajamas, count: 3 })),
+  ]);
+  assert.ok(responses.every((response) => response.status === 200));
+  assert.ok(responses.every((response) => response.headers.get("set-cookie") === null));
+  assert.equal((await storedCarts()).length, filesBefore.length + 1);
+  const cart: CartItem[] = await (await getCart(stdout)).json();
+  assert.equal(cart.find((item) => item.productNo === jacket)?.count, 2);
+  assert.equal(cart.find((item) => item.productNo === pajamas)?.count, 3);
+});
+
+test("a cart saved under an existing UUID cookie remains readable and updatable", async () => {
+  const olderId = randomUUID();
+  const cookie = `naemonemo_cart=${olderId}`;
+  await writeFile(join(sessionDirectory, `${olderId}.json`), JSON.stringify([{ productNo: jacket, count: 2 }]));
+
+  const previous = await getCart(cookie);
+  assert.equal(previous.headers.get("set-cookie"), null);
+  const persisted: CartItem[] = await previous.json();
+  assert.equal(persisted.length, 1);
+  assert.equal(persisted[0].count, 2);
+  const changed = await updateCart(cookie, JSON.stringify({ productNo: jacket, count: 3 }));
+  assert.equal(changed.headers.get("set-cookie"), null);
+  const current: CartItem[] = await (await getCart(cookie)).json();
+  assert.equal(current[0].count, 3);
+});
 
 test("cart route isolates independent sessions and reloads the same session's changes", async () => {
   const [first, second] = await Promise.all([getCart(), getCart()]);
@@ -103,6 +166,15 @@ test("an unrecognized cookie is rotated instead of accepting a caller-chosen ses
   assert.equal(response.status, 200);
   assert.notEqual(sessionCookie(response), unknown);
   assert.equal((await response.json()).length, 3);
+});
+
+test("an invalid initial signature cannot claim a session file", async () => {
+  const issued = await openSession();
+  const altered = issued.slice(0, -1) + (issued.at(-1) === "0" ? "1" : "0");
+  const response = await updateCart(altered, JSON.stringify({ productNo: jacket, count: 1 }));
+  assert.equal(response.status, 200);
+  assert.notEqual(sessionCookie(response), altered);
+  assert.equal((await (await getCart(issued)).json()).length, 3);
 });
 
 test("cart route rejects invalid input and missing products without changing the cart", async () => {

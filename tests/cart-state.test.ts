@@ -101,3 +101,30 @@ test("an offline delete keeps the previous list and retry accepts the resulting 
   await deletion;
   assert.deepEqual(store.getState().cartList, []);
 });
+
+test("a rejected cart mutation does not resend or block the next queued mutation", { timeout: 2000 }, async (context) => {
+  const staleProductNo = 4040000;
+  const nextProduct = { ...item, productNo: 1866581 };
+  const writes: number[] = [];
+  context.mock.method(globalThis, "fetch", async (_url: string, options?: RequestInit) => {
+    if (options?.method !== "PUT") return Response.json([item]);
+    const { productNo } = JSON.parse(String(options.body));
+    writes.push(productNo);
+    return productNo === staleProductNo
+      ? Response.json({ error: "product_not_found" }, { status: 404 })
+      : Response.json([item, nextProduct]);
+  });
+  const store = createCartStore();
+  await store.getState().loadCart();
+
+  const failure = waitForCartFailure(store);
+  const rejected = store.getState().addToCart(staleProductNo);
+  const added = store.getState().addToCart(nextProduct.productNo);
+  await failure;
+  assert.deepEqual(writes, [staleProductNo, nextProduct.productNo]);
+  assert.deepEqual(await Promise.all([rejected, added]), [false, true]);
+  assert.deepEqual(store.getState().cartList, [item, nextProduct]);
+  assert.equal(store.getState().error?.retryable, false);
+  store.getState().dismissError();
+  assert.equal(store.getState().error, null);
+});
