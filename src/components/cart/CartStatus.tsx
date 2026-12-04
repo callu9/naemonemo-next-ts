@@ -8,6 +8,7 @@ import styles from "./CartStatus.module.css";
 export default function CartStatus() {
   const loadCart = useCartStore((state) => state.loadCart);
   const retry = useCartStore((state) => state.retry);
+  const dismissError = useCartStore((state) => state.dismissError);
   const error = useCartStore((state) => state.error);
 
   useEffect(() => {
@@ -18,8 +19,8 @@ export default function CartStatus() {
 
   return (
     <div className={styles.notice}>
-      <p role="alert">{error}</p>
-      <Button onClick={retry}>다시 시도</Button>
+      <p role="alert">{error.message}</p>
+      <Button onClick={error.retryable ? retry : dismissError}>{error.retryable ? "다시 시도" : "닫기"}</Button>
     </div>
   );
 }

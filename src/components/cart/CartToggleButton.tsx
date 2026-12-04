@@ -6,7 +6,7 @@ import useCartStore from "@/store/cart";
 
 export default function CartToggleButton({ productNo, className }: { productNo: number; className: string }) {
   const isInCart = useCartStore((state) => state.cartList.some((item) => item.productNo === productNo));
-  const disabled = useCartStore((state) => !state.hasLoaded || Boolean(state.error));
+  const disabled = useCartStore((state) => !state.hasLoaded || state.error?.retryable === true);
   const addToCart = useCartStore((state) => state.addToCart);
   const removeFromCart = useCartStore((state) => state.removeFromCart);
 

@@ -60,11 +60,12 @@ export async function PUT(request: NextRequest) {
   if (!isCartUpdate(update)) return errorResponse("invalid_request", 400);
   if (!findProduct(update.productNo)) return errorResponse("product_not_found", 404);
 
-  const session = await accessCartSession(request.cookies.get(CART_SESSION_COOKIE)?.value, (cart) => (
-    cart.some((item) => item.productNo === update.productNo)
-      ? cart.map((item) => item.productNo === update.productNo ? update : item)
-      : [...cart, update]
-  ));
+  const session = await accessCartSession(request.cookies.get(CART_SESSION_COOKIE)?.value, (cart) => {
+    const existing = cart.find((item) => item.productNo === update.productNo);
+    if (!existing) return [...cart, update];
+    if (existing.count === update.count) return cart;
+    return cart.map((item) => item.productNo === update.productNo ? update : item);
+  });
   return cartResponse(request, session);
 }
 
@@ -75,8 +76,9 @@ export async function DELETE(request: NextRequest) {
   if (!productNos.every(findProduct)) return errorResponse("product_not_found", 404);
 
   const deleted = new Set(productNos);
-  const session = await accessCartSession(request.cookies.get(CART_SESSION_COOKIE)?.value, (cart) => (
-    cart.filter((item) => !deleted.has(item.productNo))
-  ));
+  const session = await accessCartSession(request.cookies.get(CART_SESSION_COOKIE)?.value, (cart) => {
+    const remaining = cart.filter((item) => !deleted.has(item.productNo));
+    return remaining.length === cart.length ? cart : remaining;
+  });
   return cartResponse(request, session);
 }

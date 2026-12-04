@@ -19,7 +19,7 @@ export default function CartItem({
 }) {
   const changeCartItemCount = useCartStore((state) => state.changeCartItemCount);
   const pendingCount = useCartStore((state) => state.pendingCounts[item.productNo] ?? item.count);
-  const hasCartError = useCartStore((state) => Boolean(state.error));
+  const hasCartError = useCartStore((state) => state.error?.retryable === true);
   const removeFromCart = useCartStore((state) => state.removeFromCart);
   const strPriceWon = (price: number) => formatWon(item.availableCoupon ? price * 0.9 : price);
   return (
