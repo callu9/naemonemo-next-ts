@@ -25,7 +25,7 @@ export default function Card({
         {relatedProducts && (
           <Container className="product-list">
             {relatedProducts.map((product) => (
-              <ProductListItem key={product.productNo} product={product} recommendCode={recommendCode} />
+              <ProductListItem key={product.productNo} product={product} />
             ))}
           </Container>
         )}

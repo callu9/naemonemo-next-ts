@@ -146,6 +146,14 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### 데모 장바구니 저장
+
+브라우저 세션마다 새 장바구니에 데모 상품 3개를 담습니다. 서버는 세션 쿠키별로 상품 번호와 수량을 `.data/cart-sessions/`에 저장하고, 응답을 만들 때 카탈로그에서 이름, 기준 가격, 쿠폰 가능 여부를 조회합니다. 피드에서 담은 상품에도 같은 카탈로그 값을 적용합니다.
+
+`npm run dev` 또는 `npm run start`로 한 개의 Node.js 서버를 실행합니다. 배포 서버에서는 `CART_SESSION_DIR`을 서비스 계정만 접근할 수 있는 영속 디스크 디렉터리로 지정하세요. 브라우저 세션이 끝나도 파일은 디스크에 남으므로 운영 환경의 보존 기간에 맞춰 정리합니다. 여러 인스턴스로 배포하려면 세션별 변경을 원자적으로 처리하는 공유 저장소가 필요합니다.
+
+`GET /api/cart`는 상품 목록을, `GET /api/cart?type=count`는 상품 종류 수를 반환합니다. `PUT /api/cart`는 JSON의 양의 정수 `productNo`와 1~999의 정수 `count`를 받습니다. `DELETE /api/cart?productNo=…`는 하나 이상의 상품 번호를 받습니다. 조회·변경·삭제 성공은 `200`, 잘못된 입력은 `400`, 카탈로그에 없는 상품은 `404`, JSON 이외의 수정 요청은 `415`입니다.
+
 You can start editing the home page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to optimize the Noto Sans KR font used by the app.

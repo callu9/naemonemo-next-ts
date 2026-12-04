@@ -37,7 +37,7 @@ export default function ProductItem({ product }: { product: Product }) {
             </Text>
           </Container>
         </Container>
-        <CartToggleButton product={product} className="icon-wrapper" />
+        <CartToggleButton productNo={product.productNo} className="icon-wrapper" />
       </Container>
     </Container>
   );

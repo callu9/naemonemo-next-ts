@@ -38,11 +38,15 @@ export function getGates() {
 
 const productsByNo = new Map(products.map((product) => [product.productNo, product]));
 
+export function findProduct(productNo: number): Product | undefined {
+  return productsByNo.get(productNo);
+}
+
 export function getFeeds(): Feed[] {
   return feeds.map((feed) => ({
     ...feed,
     relatedProducts: feed.relatedProducts.flatMap(({ productNo, availableCoupon }) => {
-      const product = productsByNo.get(productNo);
+      const product = findProduct(productNo);
       if (!product) return [];
 
       const { productName, price, imageUrl = "", priorityScore } = product;

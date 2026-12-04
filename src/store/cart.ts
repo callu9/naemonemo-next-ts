@@ -1,7 +1,6 @@
 import { CART_QUANTITY_MAX, CART_QUANTITY_MIN, clampQuantity } from "@/components/cart/quantity";
 import type { CartItem } from "@/lib/cart";
 import { addCartItem, deleteCartItems, getCartItems } from "@/lib/client-api";
-import type { Product } from "@/lib/catalog";
 import { create } from "zustand";
 
 type CartStore = {
@@ -11,7 +10,7 @@ type CartStore = {
   error: string | null;
   loadCart: () => Promise<void>;
   retry: () => Promise<void>;
-  addToCart: (product: Product) => Promise<void>;
+  addToCart: (productNo: number) => Promise<void>;
   changeCartItemCount: (productNo: number, change: -1 | 1) => Promise<void>;
   removeFromCart: (productNos: number[]) => Promise<void>;
 };
@@ -77,14 +76,14 @@ export function createCartStore() {
       error: null,
       loadCart: () => initialLoad ??= enqueue(getCartItems, "장바구니를 불러오지 못했어요."),
       retry: drain,
-      addToCart: (product) => enqueue(() => addCartItem(product, 1), "상품을 장바구니에 담지 못했어요."),
+      addToCart: (productNo) => enqueue(() => addCartItem(productNo, 1), "상품을 장바구니에 담지 못했어요."),
       changeCartItemCount: (productNo, change) => enqueue(async () => {
         const { cartList } = get();
         const item = cartList.find((entry) => entry.productNo === productNo);
         if (!item) return cartList;
 
         const count = clampQuantity(item.count + change, CART_QUANTITY_MIN, CART_QUANTITY_MAX);
-        return count === item.count ? cartList : addCartItem(item, count);
+        return count === item.count ? cartList : addCartItem(productNo, count);
       }, "상품 수량을 변경하지 못했어요.", { productNo, change }),
       removeFromCart: (productNos) => enqueue(() => deleteCartItems(productNos), "상품을 삭제하지 못했어요."),
     };

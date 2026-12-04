@@ -1,14 +1,13 @@
 "use client";
 
-import type { Product, RelatedProduct } from "@/lib/catalog";
+import type { RelatedProduct } from "@/lib/catalog";
 import { Container } from "@/atom/Container";
 import ImageBox from "@/atom/ImageBox";
 import { Text } from "@/atom/Text";
 import CartToggleButton from "./cart/CartToggleButton";
 import { formatWon } from "@/lib/format";
 
-export default function ProductListItem({ product, recommendCode }: { product: RelatedProduct; recommendCode: number }) {
-  const cartProduct: Product = { ...product, recommendCode };
+export default function ProductListItem({ product }: { product: RelatedProduct }) {
   return (
     <div className="product-list-item">
       <Container className="product-wrapper" display="flex" justify="sides" gap={16}>
@@ -34,7 +33,7 @@ export default function ProductListItem({ product, recommendCode }: { product: R
           </Text>
           <Text>{formatWon(product.price)}</Text>
         </Container>
-        <CartToggleButton product={cartProduct} className="toggled-icon-button" />
+        <CartToggleButton productNo={product.productNo} className="toggled-icon-button" />
       </Container>
     </div>
   );
