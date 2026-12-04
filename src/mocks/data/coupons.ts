@@ -9,4 +9,4 @@ export const coupons = [
     couponTitle: '10,000원 할인 쿠폰',
     discountAmount: 10000,
   },
-];
+] as const;

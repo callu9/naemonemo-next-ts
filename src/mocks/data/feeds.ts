@@ -14,8 +14,8 @@ export const feeds = [
     feedLink: "https://content.29cm.co.kr/brand-news/25698",
     imageUrl: "https://img.29cm.co.kr/cm/202311/11ee7a28ce229f99a5b32b8aa9a87962.jpg",
     relatedProducts: [
-      { productNo: 2160141, availableCoupon: false },
-      { productNo: 2253393, availableCoupon: false },
+      { productNo: 2160141 },
+      { productNo: 2253393 },
     ],
     recommendCode: 152,
   },
@@ -25,7 +25,7 @@ export const feeds = [
     feedContents: "사랑스러운 파리의 겨울과 함께한 랭앤루의 23WINTER 컬렉션을 소개합니다.",
     feedLink: "https://content.29cm.co.kr/brand-news/14395",
     imageUrl: "https://img.29cm.co.kr/cms/202311/11ee7b9b65de2b118a7f972201cdaeb9.jpeg",
-    relatedProducts: [{ productNo: 2313397, availableCoupon: false }],
+    relatedProducts: [{ productNo: 2313397 }],
     recommendCode: 793,
   },
   {
@@ -36,8 +36,8 @@ export const feeds = [
     feedLink: "https://content.29cm.co.kr/brand-news/14428",
     imageUrl: "https://img.29cm.co.kr/cm/202311/11ee7a289a0dccd58a7fcd6cbd3dd5a6.jpg",
     relatedProducts: [
-      { productNo: 2262076, availableCoupon: false },
-      { productNo: 2293938, availableCoupon: false },
+      { productNo: 2262076 },
+      { productNo: 2293938 },
     ],
     recommendCode: 338,
   },
@@ -49,8 +49,8 @@ export const feeds = [
     feedLink: "https://content.29cm.co.kr/welcoming_sunday/2023/11/05/1st",
     imageUrl: "https://img.29cm.co.kr/cm/202311/11ee7a286c4b03fba5b321e55cb99869.jpg",
     relatedProducts: [
-      { productNo: 2299308, availableCoupon: true },
-      { productNo: 2308903, availableCoupon: true },
+      { productNo: 2299308 },
+      { productNo: 2308903 },
     ],
     recommendCode: 466,
   },
@@ -62,8 +62,8 @@ export const feeds = [
     feedLink: "https://content.29cm.co.kr/brand-news/14416",
     imageUrl: "https://img.29cm.co.kr/cms/202310/11ee76b75dd64425a5b3179906e1488e.jpeg",
     relatedProducts: [
-      { productNo: 1866581, availableCoupon: false },
-      { productNo: 824183, availableCoupon: false },
+      { productNo: 1866581 },
+      { productNo: 824183 },
     ],
     recommendCode: 354,
   },

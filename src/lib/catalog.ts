@@ -45,11 +45,11 @@ export function findProduct(productNo: number): Product | undefined {
 export function getFeeds(): Feed[] {
   return feeds.map((feed) => ({
     ...feed,
-    relatedProducts: feed.relatedProducts.flatMap(({ productNo, availableCoupon }) => {
+    relatedProducts: feed.relatedProducts.flatMap(({ productNo }) => {
       const product = findProduct(productNo);
       if (!product) return [];
 
-      const { productName, price, imageUrl = "", priorityScore } = product;
+      const { productName, price, imageUrl = "", priorityScore, availableCoupon = false } = product;
       return [{ productNo, productName, price, imageUrl, priorityScore, availableCoupon }];
     }),
   }));
