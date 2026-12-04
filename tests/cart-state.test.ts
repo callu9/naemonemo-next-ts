@@ -52,6 +52,8 @@ test("a delayed failed quantity update keeps the list and retry applies both dir
   const fetchMock = context.mock.method(globalThis, "fetch", async (_url: string, options?: RequestInit) => {
     if (options?.method !== "PUT") return Response.json([item]);
     const { count } = JSON.parse(String(options.body));
+    assert.deepEqual(JSON.parse(String(options.body)), { productNo: item.productNo, count });
+    assert.equal(new Headers(options.headers).get("content-type"), "application/json");
     writes.push(count);
     return writes.length === 1 ? delayedFailure : Response.json([{ ...item, count }]);
   });
